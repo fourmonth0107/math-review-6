@@ -48,13 +48,19 @@ function select(u){
  unit=u
  questions=u.groups.flatMap(g=>g[1])
  $('details').open=false
+ $('#chapters').replaceChildren()
+ units.forEach((v,i)=>{
+  const btn=button($('#chapters'),'',()=>{location.hash='unit-'+(6+i);select(v)})
+  btn.setAttribute('aria-current',u===v)
+  const tag=document.createElement('b')
+  tag.textContent=v.label+' '
+  btn.append(tag,v.title)
+ })
  $('aside').replaceChildren()
- units.forEach(v=>button($('aside'),v.label+'　'+v.title,()=>select(v)).setAttribute('aria-current',u===v))
+ units.forEach(v=>button($('aside'),v.label+'　'+v.title,()=>{select(v);location.hash='unit-'+(6+units.indexOf(v))}).setAttribute('aria-current',u===v))
  $('#unit').textContent=u.label
  $('h1').textContent=u.title
  document.title=u.title+'｜六上數學複習室'
- $('.art').hidden=u!==units[0]
- $('.art').style.visibility=u===units[0]?'visible':'hidden'
  $('nav').replaceChildren()
  ;['全部題目',...unit.groups.map(g=>g[0])].forEach((s,i)=>button($('nav'),s,()=>render(i)))
  render(0)
@@ -67,7 +73,7 @@ function play(i){
  $('#prev').disabled=i===0
  $('#next').disabled=i===questions.length-1
  if(!modal.open)modal.showModal()
- player.src=q[3]
+ player.src=q[3]+'?v=tw2'
  player.play().catch(()=>{})
 }
 player.onended=()=>{
@@ -80,4 +86,6 @@ $('#next').onclick=()=>play(current+1)
 $('#close').onclick=()=>modal.close()
 modal.onclose=()=>player.pause()
 document.addEventListener('click',e=>{if(!e.target.closest('details'))$('details').open=false})
-select(units[0])
+function fromURL(){if(modal.open)modal.close();select(units[Number(location.hash.slice(6))-6]||units[0])}
+window.addEventListener('hashchange',fromURL)
+fromURL()
