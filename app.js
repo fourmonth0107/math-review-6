@@ -45,25 +45,19 @@ function render(filter){
  update()
 }
 function select(u){
- if(u.locked)return
  unit=u
  questions=u.groups.flatMap(g=>g[1])
  $('details').open=false
  $('#chapters').replaceChildren()
  units.forEach((v,i)=>{
   const btn=button($('#chapters'),'',()=>{location.hash='unit-'+(6+i);select(v)})
-  btn.disabled=!!v.locked
   btn.setAttribute('aria-current',u===v)
   const tag=document.createElement('b')
   tag.textContent=v.label+' '
-  btn.append(tag,v.title+(v.locked?'（尚未開放）':''))
+  btn.append(tag,v.title)
  })
  $('aside').replaceChildren()
- units.forEach((v,i)=>{
-  const btn=button($('aside'),v.label+'　'+v.title+(v.locked?'（尚未開放）':''),()=>{select(v);location.hash='unit-'+(6+i)})
-  btn.disabled=!!v.locked
-  btn.setAttribute('aria-current',u===v)
- })
+ units.forEach(v=>button($('aside'),v.label+'　'+v.title,()=>{select(v);location.hash='unit-'+(6+units.indexOf(v))}).setAttribute('aria-current',u===v))
  $('#unit').textContent=u.label
  $('h1').textContent=u.title
  document.title=u.title+'｜六上數學複習室'
@@ -79,7 +73,7 @@ function play(i){
  $('#prev').disabled=i===0
  $('#next').disabled=i===questions.length-1
  if(!modal.open)modal.showModal()
- player.src=q[3]+'?v=tw2'
+ player.src=q[3]+'?v=release7'
  player.play().catch(()=>{})
 }
 player.onended=()=>{
@@ -92,6 +86,6 @@ $('#next').onclick=()=>play(current+1)
 $('#close').onclick=()=>modal.close()
 modal.onclose=()=>player.pause()
 document.addEventListener('click',e=>{if(!e.target.closest('details'))$('details').open=false})
-function fromURL(){if(modal.open)modal.close();const requested=units[Number(location.hash.slice(6))-6];if(requested?.locked)history.replaceState(null,'',location.pathname+location.search);select(requested&&!requested.locked?requested:units[0])}
+function fromURL(){if(modal.open)modal.close();select(units[Number(location.hash.slice(6))-6]||units[0])}
 window.addEventListener('hashchange',fromURL)
 fromURL()
