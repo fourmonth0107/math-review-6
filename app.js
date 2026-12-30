@@ -73,7 +73,7 @@ function play(i){
  $('#prev').disabled=i===0
  $('#next').disabled=i===questions.length-1
  if(!modal.open)modal.showModal()
- player.src=q[3]+(q[3]==='u07-15.mp4'?'?v=petal':'?v=release7')
+ player.src=q[3]+(q[3]==='u07-14.mp4'?'?v=corners':q[3]==='u07-15.mp4'?'?v=petal':'?v=release7')
  player.play().catch(()=>{})
 }
 player.onended=()=>{
